@@ -95,6 +95,23 @@ a {
     background: rgba(124, 77, 255, 0.6);
 }
 
+/* Canvas 3D Background */
+#bg-3d-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+}
+
+main,
+.footer {
+    position: relative;
+    z-index: 1;
+}
+
 /* Glassmorphic Utilities */
 .glass-panel {
     background: var(--bg-card);
@@ -104,11 +121,57 @@ a {
     border-radius: 16px;
     box-shadow: var(--card-shadow);
     transition: var(--transition-smooth);
+    position: relative;
 }
 
 .glass-panel:hover {
     border-color: var(--border-color-hover);
     background: var(--bg-card-hover);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 28px rgba(124, 77, 255, 0.18);
+}
+
+/* 3D Tilt & Holographic Glare */
+.tilt-3d {
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.tilt-3d.is-tilting {
+    transition: transform 0.1s ease-out, border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.tilt-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+        circle 260px at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(0, 229, 255, 0.18),
+        rgba(124, 77, 255, 0.1) 40%,
+        transparent 72%
+    );
+}
+
+.tilt-3d.is-tilting .tilt-glare {
+    opacity: 1;
+}
+
+/* 3D Scroll Reveal */
+.reveal-3d {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 36px, -45px) rotateX(8deg);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-3d.is-visible {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
 }
 
 /* Navigation Bar */
@@ -142,6 +205,16 @@ a {
     display: flex;
     align-items: center;
     gap: 8px;
+    perspective: 600px;
+}
+
+.logo svg {
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+}
+
+.logo:hover svg {
+    transform: rotateY(180deg) rotateX(15deg) scale(1.1);
 }
 
 .nav-links {
@@ -211,8 +284,8 @@ a {
 }
 
 .btn-primary:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 0 30px rgba(124, 77, 255, 0.45);
+    transform: perspective(600px) translate3d(0, -4px, 14px) rotateX(6deg);
+    box-shadow: 0 12px 32px rgba(124, 77, 255, 0.5), 0 0 24px rgba(0, 229, 255, 0.3);
 }
 
 .btn-secondary {
@@ -222,9 +295,10 @@ a {
 }
 
 .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: var(--text-muted);
-    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--accent);
+    transform: perspective(600px) translate3d(0, -4px, 14px) rotateX(6deg);
+    box-shadow: 0 10px 25px rgba(0, 229, 255, 0.18);
 }
 
 /* Page Container Layout */
@@ -290,7 +364,86 @@ a {
     flex: 0 0 400px;
     display: flex;
     justify-content: center;
+    align-items: center;
     position: relative;
+    perspective: 1200px;
+    transform-style: preserve-3d;
+}
+
+.hero-3d-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    animation: heroFloat3D 6s ease-in-out infinite;
+    transition: transform 0.15s ease-out;
+}
+
+.orbit-ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    transform-style: preserve-3d;
+}
+
+.orbit-ring-1 {
+    width: 390px;
+    height: 390px;
+    border: 1.5px solid rgba(0, 229, 255, 0.45);
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.25), inset 0 0 18px rgba(124, 77, 255, 0.15);
+    animation: orbitSpin1 12s linear infinite;
+}
+
+.orbit-ring-1::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent), 0 0 28px var(--accent);
+}
+
+.orbit-ring-2 {
+    width: 430px;
+    height: 430px;
+    border: 1.5px dashed rgba(168, 85, 247, 0.45);
+    box-shadow: 0 0 18px rgba(124, 77, 255, 0.2);
+    animation: orbitSpin2 16s linear infinite;
+}
+
+.orbit-ring-2::before {
+    content: '';
+    position: absolute;
+    bottom: 22%;
+    right: 6%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a855f7;
+    box-shadow: 0 0 14px #a855f7, 0 0 24px var(--primary);
+}
+
+@keyframes heroFloat3D {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+    }
+    50% {
+        transform: translate3d(0, -14px, 18px) rotateX(4deg) rotateY(-5deg);
+    }
+}
+
+@keyframes orbitSpin1 {
+    from { transform: rotateX(70deg) rotateY(18deg) rotateZ(0deg); }
+    to   { transform: rotateX(70deg) rotateY(18deg) rotateZ(360deg); }
+}
+
+@keyframes orbitSpin2 {
+    from { transform: rotateX(66deg) rotateY(-24deg) rotateZ(360deg); }
+    to   { transform: rotateX(66deg) rotateY(-24deg) rotateZ(0deg); }
 }
 
 .profile-img-container {
@@ -299,8 +452,10 @@ a {
     border-radius: 50%;
     padding: 6px;
     background: var(--primary-gradient);
-    box-shadow: var(--glow-shadow);
+    box-shadow: 0 0 40px rgba(124, 77, 255, 0.35), 0 0 80px rgba(0, 229, 255, 0.15);
     position: relative;
+    transform: translateZ(30px);
+    transform-style: preserve-3d;
 }
 
 .profile-img-container::before {
@@ -388,15 +543,18 @@ a {
 .project-card {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
     height: 100%;
+    transform-style: preserve-3d;
 }
 
 .project-img-wrapper {
     position: relative;
     height: 200px;
     overflow: hidden;
+    border-radius: 15px 15px 0 0;
     border-bottom: 1px solid var(--border-color);
+    transform: translateZ(12px);
 }
 
 .project-img {
@@ -415,32 +573,38 @@ a {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
+    transform-style: preserve-3d;
 }
 
 .project-title {
     font-size: 1.3rem;
     margin-bottom: 12px;
     transition: var(--transition-smooth);
+    transform: translateZ(24px);
 }
 
 .project-card:hover .project-title {
     color: var(--accent);
+    text-shadow: 0 4px 16px rgba(0, 229, 255, 0.25);
 }
 
 /* Certificate Cards */
 .certificate-card {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
     height: 100%;
+    transform-style: preserve-3d;
 }
 
 .certificate-preview-link {
     display: block;
     height: 320px;
     overflow: hidden;
+    border-radius: 15px 15px 0 0;
     border-bottom: 1px solid var(--border-color);
     background: rgba(255, 255, 255, 0.04);
+    transform: translateZ(12px);
 }
 
 .certificate-preview {
@@ -461,6 +625,7 @@ a {
     font-size: 0.92rem;
     margin-bottom: 20px;
     flex-grow: 1;
+    transform: translateZ(16px);
 }
 
 .project-tags {
@@ -468,6 +633,7 @@ a {
     flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 20px;
+    transform: translateZ(22px);
 }
 
 .project-tag {
@@ -477,6 +643,12 @@ a {
     border-radius: 4px;
     font-size: 0.75rem;
     border: 1px solid var(--border-color);
+    transition: var(--transition-smooth);
+}
+
+.project-card:hover .project-tag {
+    border-color: rgba(0, 229, 255, 0.3);
+    background: rgba(124, 77, 255, 0.14);
 }
 
 .project-link {
@@ -486,6 +658,7 @@ a {
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--primary);
+    transform: translateZ(28px);
 }
 
 .project-link:hover {
@@ -869,4 +1042,25 @@ textarea.form-control {
     cursor: pointer;
     background: none;
     border: none;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    .hero-3d-stage,
+    .orbit-ring-1,
+    .orbit-ring-2,
+    .profile-img-container::before {
+        animation: none !important;
+    }
+
+    .reveal-3d {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .tilt-3d {
+        transform: none !important;
+        transition: none !important;
+    }
 }

@@ -28,6 +28,16 @@
         height: 260px;
     }
 
+    .orbit-ring-1 {
+        width: 315px;
+        height: 315px;
+    }
+
+    .orbit-ring-2 {
+        width: 345px;
+        height: 345px;
+    }
+
     /* About page layout */
     .about-layout {
         flex-direction: column;
@@ -124,5 +134,15 @@
     .profile-img-container {
         width: 220px;
         height: 220px;
+    }
+
+    .orbit-ring-1 {
+        width: 265px;
+        height: 265px;
+    }
+
+    .orbit-ring-2 {
+        width: 290px;
+        height: 290px;
     }
 }
